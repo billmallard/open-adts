@@ -1,0 +1,80 @@
+# First build shopping list (draft)
+
+Status: draft, 2026-12-13. One specific example part for each item in the first build of the design brief (section 11, option B valves). Prices are left out on purpose. These are starting points, not approved parts: check every datasheet and the "Check before ordering" column first.
+
+Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiKey. Amazon was not searched.
+
+## Pressure sources
+
+| Item | Qty | Example part | Vendor | Check before ordering |
+| --- | --- | --- | --- | --- |
+| Vacuum pump (rotary vane, HVAC) | 1 | [VALUE VE115N single-stage](https://www.alibaba.com/product-detail/VALUE-VE115N-Single-Stage-Rotary-Vane_1601957541506.html) | Alibaba | Often already owned. Order the 110 V / 60 Hz version. Inlet is a 1/4" SAE flare, so it needs a flare-to-1/4 NPT adapter (not yet picked). |
+| Alternative: oil-free vacuum pump | 0 | [Kamoer KLVP6 12 V brushless diaphragm](https://www.alibaba.com/product-detail/Kamoer-KLVP6-8L-min-12V-24V_1600917421169.html) | Alibaba | Optional, instead of the VE115N. No oil, so no mist trap. Confirm it pulls the reservoir to 15 kPa abs or lower. |
+| Oil-mist trap | 1 | Not found yet | — | Gap: needs an exhaust mist eliminator matched to the pump's exhaust thread. Not needed with the oil-free pump. |
+| Check valve, pump to vacuum reservoir | 1 | [McMaster 47245K111](https://www.mcmaster.com/47245K111/) | McMaster-Carr | Diaphragm check valve, 1/8" barbs, silicone, 0.5 psi cracking. Fine on the pump side. |
+| Vacuum reservoir, 1 L | 1 | [Swagelok 304L-HDF4-1000](https://products.swagelok.com/en/c/sample-cylinders/p/304L-HDF4-1000) | Swagelok | 1000 cm³ double-ended stainless sample cylinder, 1/4 FNPT both ends. |
+| 12 V diaphragm pressure pump | 1 | [370-motor micro diaphragm pump, 120 kPa](https://www.alibaba.com/product-detail/Micro-Diaphragm-Air-Pump-370-Motor_1601974957659.html) | Alibaba | Order the 12 V version. 120 kPa max is plenty for a 0.3-0.5 bar supply. |
+| Regulator, 0-10 psi | 1 | [McMaster 6162K16](https://www.mcmaster.com/6162K16/) | McMaster-Carr | Choose the 0-10 psi range option. Check whether it is a relieving (bleeding) type: a constant bleed would drain a small pump and reservoir. |
+| Reservoir gauges, vacuum and pressure | 2 | [McMaster 3941K112](https://www.mcmaster.com/3941K112/) | McMaster-Carr | 2-1/2" dial, 1/4 NPT, listed as 0-15 psi with an inHg vacuum scale. Confirm it reads vacuum. |
+| Pressure reservoir, 0.5 L | 1 | [Swagelok 304L-HDF4-500](https://products.swagelok.com/en/c/sample-cylinders/p/304L-HDF4-500) | Swagelok | 500 cm³, 1/4 FNPT both ends. |
+
+## Valves (option B)
+
+| Item | Qty | Example part | Vendor | Check before ordering |
+| --- | --- | --- | --- | --- |
+| Fast on/off solenoid valves | 6 | [Clippard EV-2-12](https://www.clippard.com/part/EV-2-12) | Clippard | 2-way normally closed, 12 VDC, 0.67 W, 5-10 ms, #10-32 ports. Confirm the vacuum rating with Clippard; lead time is "call". |
+| Needle-valve restrictors | 6 | [McMaster 7832K21](https://www.mcmaster.com/7832K21/) | McMaster-Carr | High-precision needle valve, 1/8 NPT, Cv 0.02, stainless needle. |
+| Equalise valve, normally open | 1 | [Clippard EVO-3-12](https://www.clippard.com/part/EVO-3-12) | Clippard | 3-way universally ported, 12 VDC. Plumb as normally open and plug the third port. Cheaper option: Alibaba listing 1601803682282 (miniature 12 V normally open valve). |
+
+## Safety
+
+| Item | Qty | Example part | Vendor | Check before ordering |
+| --- | --- | --- | --- | --- |
+| Check valve, static to pitot (passive) | 1 | [McMaster 47245K111](https://www.mcmaster.com/47245K111/) | McMaster-Carr | Stopgap only. 0.5 psi cracking is about 34 hPa, so Pt could fall that far below Ps before it opens. Find one at 0.05 psi or lower. |
+| Relief valves | 2 | [McMaster 1093K21](https://www.mcmaster.com/1093K21/) | McMaster-Carr | Compact, 1/4 NPT, fixed 1 psi set (about 69 hPa). On the pitot line that caps airspeed near 200 kt; 250 kt needs about 1.6-2 psi. |
+
+## Plumbing
+
+| Item | Qty | Example part | Vendor | Check before ordering |
+| --- | --- | --- | --- | --- |
+| Line manifolds (static, pitot) | 2 | [McMaster 5469K151](https://www.mcmaster.com/5469K151/) | McMaster-Carr | Anodized aluminium, six 1/8 NPT outlets, 1/4 NPT inlet. Max vacuum listed as "Not Rated": leak-check it. |
+| Tubing, 1/4" OD x 1/8" ID | 1 | [Clippard URH1-0804-YLT-050](https://www.clippard.com/part/URH1-0804-YLT-050) | Clippard | Polyurethane, 50 ft. A second colour would separate static from pitot. |
+| #10-32 to 1/8" barb, O-ring | 2 | [Clippard 11792-4-PKG](https://www.clippard.com/part/11792-4-PKG) | Clippard | Pack of 10, for the EV valves. |
+| 1/8 NPT to 1/8" barb | 3 | [Clippard 2CP4-ENP-PKG](https://www.clippard.com/part/2CP4-ENP-PKG) | Clippard | Pack of 10, for manifold outlets and needle valves. Add thread sealant. |
+| 1/4 NPT to 1/8" barb | 8 | [Clippard 4CQ4-ENP-PKG](https://www.clippard.com/part/4CQ4-ENP-PKG) | Clippard | Listed as a pack of 1. For reservoir ends, manifold inlets and relief valves. |
+
+## Electronics
+
+| Item | Qty | Example part | Vendor | Check before ordering |
+| --- | --- | --- | --- | --- |
+| Microcontroller | 1 | [Adafruit Feather RP2040 (4884)](https://www.adafruit.com/product/4884) | Adafruit | RP2040 class, USB serial built in. |
+| Valve driver, 8 channels | 1 | [Adafruit ULN2803 (970)](https://www.adafruit.com/product/970) | Adafruit | Drives the 7 valves (about 56 mA each). Tie COM to +12 V for the flyback diodes. |
+| Pump drivers | 2 | [Adafruit MOSFET Driver (5648)](https://www.adafruit.com/product/5648) | Adafruit | Pressure pump and a 12 V vacuum pump. |
+| Power supply, 12 V 5 A | 1 | [Adafruit 352](https://www.adafruit.com/product/352) | Adafruit | Pumps and valves. |
+| STEMMA QT cables | 3 | [Adafruit 4210](https://www.adafruit.com/product/4210) | Adafruit | For the I2C barometer boards. |
+
+## Reference sensors
+
+| Item | Qty | Example part | Vendor | Check before ordering |
+| --- | --- | --- | --- | --- |
+| Static barometer 1 | 1 | [Adafruit BMP390 (4816)](https://www.adafruit.com/product/4816) | Adafruit | Open MEMS board: mount it in a small sealed chamber on the static line with a sealed cable pass-through. |
+| Static barometer 2 (different make) | 1 | [Adafruit DPS310 (4494)](https://www.adafruit.com/product/4494) | Adafruit | Same chamber, for the cross-check. |
+| qc sensor, low range | 1 | [Sensirion SDP810-500PA](https://www.digikey.com/en/products/detail/sensirion-ag/SDP810-500PA/6605489) | DigiKey | ±500 Pa, I2C, barbs for 5.2 mm tube. Check allowed line pressure down to 30 kPa abs. |
+| qc sensor, full range | 1 | [Honeywell HSCDRRN160MDSA3](https://www.digikey.com/en/products/result?keywords=HSCDRRN160MDSA3) | DigiKey | ±16 kPa, SPI, 3.3 V, ±0.25 % FS. Chosen over the brief's 1 psid class, which tops out near 205 kt. Barbs are 0.08" (1/16" ID tubing). |
+| Tubing for sensor barbs, 1/8" OD x 1/16" ID | 1 | [Clippard URH1-0402-CLT-050](https://www.clippard.com/part/URH1-0402-CLT-050) | Clippard | 50 ft clear. |
+
+## Water manometer
+
+| Item | Qty | Example part | Vendor | Check before ordering |
+| --- | --- | --- | --- | --- |
+| Manometer tube, 1/4" ID | 1 | [McMaster 1487T2](https://www.mcmaster.com/1487T2/) | McMaster-Carr | PVC, 1/4" ID x 3/8" OD. Confirm it is clear. About 2.5 m for a 1.2 m U. Scale and board still to pick. |
+
+## Open items
+
+- A static-to-pitot check valve that cracks at 0.05 psi or lower.
+- Relief valves set near 1.6-2 psi (or adjustable in that range) for 250 kt.
+- An oil-mist trap for the VE115N, or the oil-free pump instead.
+- A 1/4" SAE flare to 1/4 NPT adapter for the VE115N inlet.
+- Vacuum rating of the Clippard EV-2 and EVO-3 valves.
+- Whether the 6162K16 regulator bleeds constantly.
+- A scale and board for the water manometer.
