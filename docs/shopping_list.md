@@ -30,7 +30,9 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 
 | Item | Qty | Example part | Vendor | Check before ordering |
 | --- | --- | --- | --- | --- |
-| Check valve, static to pitot (passive) | 1 | [McMaster 47245K111](https://www.mcmaster.com/47245K111/) | McMaster-Carr | Stopgap only. 0.5 psi cracking is about 34 hPa, so Pt could fall that far below Ps before it opens. Find one at 0.05 psi or lower. |
+| Check valve, static to pitot (passive) | 1 | [Qosina 91052 high-flow check valve](https://www.qosina.com/high-flow-check-valve-tubing-port-inlet-tubing-port-outlet-91052) | Qosina | Listed at 0.029 psi cracking (about 2.0 hPa); silicone membrane, acrylic body. Tubing-port ends for 1/8" OD tubing (a socket, not a barb): plan an adapter or a bonded stub. Qosina's family page also says "as low as 0.29 psi": confirm 0.029 on the datasheet or with Qosina before ordering, and ask about reverse leakage at under 70 hPa back pressure. |
+| Check valve, barbed alternative | 1 | [Qosina 91054](https://www.qosina.com/qosina-europe/checkvalves) or 91053 | Qosina | Same family, barbed: 91054 fits 3/16" ID tubing, listed at 0.055 psi (one listing says 0.029); 91053 fits 1/8" ID, 0.061 psi (about 4.2 hPa). Slightly above the 0.05 psi target, still far better than the 0.5 psi McMaster part. |
+| Check valve, stopgap | 0 | [McMaster 47245K111](https://www.mcmaster.com/47245K111/) | McMaster-Carr | Only if nothing above can be had: 0.5 psi cracking is about 34 hPa. |
 | Relief valves | 2 | [McMaster 1093K21](https://www.mcmaster.com/1093K21/) | McMaster-Carr | Compact, 1/4 NPT, fixed 1 psi set (about 69 hPa, about 204 kt). Matches the 200 kt ceiling. Measure each one's real cracking point against the manometer: if a pitot valve cracks below about 68 hPa, the ceiling drops with it. |
 
 ## Plumbing
@@ -71,7 +73,7 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 
 ## Open items
 
-- A static-to-pitot check valve that cracks at 0.05 psi or lower.
+- Confirm the Qosina 91052 cracking pressure (0.029 psi) and its reverse leakage; run the leak-down check (brief section 7, item 5) with it fitted.
 - An oil-mist trap for the VE115N, or the oil-free pump instead.
 - A 1/4" SAE flare to 1/4 NPT adapter for the VE115N inlet.
 - Vacuum rating of the Clippard EV-2 and EVO-3 valves.
