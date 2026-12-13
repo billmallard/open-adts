@@ -31,7 +31,7 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 | Item | Qty | Example part | Vendor | Check before ordering |
 | --- | --- | --- | --- | --- |
 | Check valve, static to pitot (passive) | 1 | [McMaster 47245K111](https://www.mcmaster.com/47245K111/) | McMaster-Carr | Stopgap only. 0.5 psi cracking is about 34 hPa, so Pt could fall that far below Ps before it opens. Find one at 0.05 psi or lower. |
-| Relief valves | 2 | [McMaster 1093K21](https://www.mcmaster.com/1093K21/) | McMaster-Carr | Compact, 1/4 NPT, fixed 1 psi set (about 69 hPa). On the pitot line that caps airspeed near 200 kt; 250 kt needs about 1.6-2 psi. |
+| Relief valves | 2 | [McMaster 1093K21](https://www.mcmaster.com/1093K21/) | McMaster-Carr | Compact, 1/4 NPT, fixed 1 psi set (about 69 hPa, about 204 kt). Matches the 200 kt ceiling. Measure each one's real cracking point against the manometer: if a pitot valve cracks below about 68 hPa, the ceiling drops with it. |
 
 ## Plumbing
 
@@ -60,19 +60,18 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 | Static barometer 1 | 1 | [Adafruit BMP390 (4816)](https://www.adafruit.com/product/4816) | Adafruit | Open MEMS board: mount it in a small sealed chamber on the static line with a sealed cable pass-through. |
 | Static barometer 2 (different make) | 1 | [Adafruit DPS310 (4494)](https://www.adafruit.com/product/4494) | Adafruit | Same chamber, for the cross-check. |
 | qc sensor, low range | 1 | [Sensirion SDP810-500PA](https://www.digikey.com/en/products/detail/sensirion-ag/SDP810-500PA/6605489) | DigiKey | ±500 Pa, I2C, barbs for 5.2 mm tube. Check allowed line pressure down to 30 kPa abs. |
-| qc sensor, full range | 1 | [Honeywell HSCDRRN160MDSA3](https://www.digikey.com/en/products/result?keywords=HSCDRRN160MDSA3) | DigiKey | ±16 kPa, SPI, 3.3 V, ±0.25 % FS. Chosen over the brief's 1 psid class, which tops out near 205 kt. Barbs are 0.08" (1/16" ID tubing). |
+| qc sensor, full range | 1 | [Honeywell HSCDRRN160MDSA3](https://www.digikey.com/en/products/result?keywords=HSCDRRN160MDSA3) | DigiKey | ±16 kPa, SPI, 3.3 V, ±0.25 % FS. Works, but with the 200 kt ceiling (66 hPa) the ±100 mbar part, HSCDRRN100MDSA3 if stocked, gives better low-speed accuracy (±0.25 hPa instead of ±0.4) with headroom. A 1 psid part tops out near 205 kt, too close. Barbs are 0.08" (1/16" ID tubing). |
 | Tubing for sensor barbs, 1/8" OD x 1/16" ID | 1 | [Clippard URH1-0402-CLT-050](https://www.clippard.com/part/URH1-0402-CLT-050) | Clippard | 50 ft clear. |
 
 ## Water manometer
 
 | Item | Qty | Example part | Vendor | Check before ordering |
 | --- | --- | --- | --- | --- |
-| Manometer tube, 1/4" ID | 1 | [McMaster 1487T2](https://www.mcmaster.com/1487T2/) | McMaster-Carr | PVC, 1/4" ID x 3/8" OD. Confirm it is clear. About 2.5 m for a 1.2 m U. Scale and board still to pick. |
+| Manometer tube, 1/4" ID | 1 | [McMaster 1487T2](https://www.mcmaster.com/1487T2/) | McMaster-Carr | PVC, 1/4" ID x 3/8" OD. Confirm it is clear. About 1.8 m for a 0.8 m U (200 kt is about 0.68 m of water). Scale and board still to pick. |
 
 ## Open items
 
 - A static-to-pitot check valve that cracks at 0.05 psi or lower.
-- Relief valves set near 1.6-2 psi (or adjustable in that range) for 250 kt.
 - An oil-mist trap for the VE115N, or the oil-free pump instead.
 - A 1/4" SAE flare to 1/4 NPT adapter for the VE115N inlet.
 - Vacuum rating of the Clippard EV-2 and EVO-3 valves.

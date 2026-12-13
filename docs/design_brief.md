@@ -98,7 +98,14 @@ Three facts shape the design:
 **Ranges, first version:**
 - Altitude from -1,000 ft to 25,000 ft pressure altitude: Ps from about 1050 hPa down to 376 hPa.
   18,000 ft is the floor of what counts as useful, and 25,000 ft is the target.
-- Airspeed from 0 to 250 kt calibrated: qc from 0 to about 105 hPa.
+- Airspeed from 0 to 200 kt calibrated: qc from 0 to about 66 hPa (0.96 psi).
+- **Why 200 kt (Bill, 2026-12-13).** Choosing parts from real listings showed that 200 kt is
+  where ordinary stock parts stop working. The common fixed relief valves step from 1 psi
+  (69 hPa, about 204 kt) straight to 7.5 psi, and the common full-range sensors are 1 psid.
+  Calibrated airspeed is what the pitot line simulates, so 200 kt covers indicated airspeed at
+  any altitude, which is the never-exceed speed of most light aircraft and homebuilts.
+  250 kt stays a later option: a relief valve set at 1.6-2 psi, a wider full-range sensor, and
+  a taller manometer. Nothing else in the design changes.
 - Vertical speed from 0 to +/-6,000 ft/min, rate-limited per device under test. Near sea level
   2,000 ft/min is about 1.2 hPa/s, and 6,000 ft/min is about 3.7 hPa/s.
 
@@ -173,8 +180,8 @@ follows it automatically and the device sees a steady airspeed, not a spurious b
 and the field elevation:
 - Simulating altitude above the field needs only pressure below room. 18,000 ft and 160 kt puts
   Pt at about 548 hPa, still far below room, so vacuum handles all of it.
-- Airspeed at or near field elevation needs Pt above room, by up to about 105 hPa (1.5 psi) at
-  250 kt. Static above room happens only when simulating a higher pressure than the room has:
+- Airspeed at or near field elevation needs Pt above room, by up to about 66 hPa (1.0 psi) at
+  200 kt. Static above room happens only when simulating a higher pressure than the room has:
   a high-pressure day, or a field lower than yours.
 
 A small diaphragm pump, a regulator and a reservoir at about 0.5 bar gauge cover this. A shop
@@ -273,8 +280,8 @@ against the static line, not against room air.
 | Acceptable alternative | **gauge, with an accessible reference port** that can be plumbed to the static line | a gauge unit vented inside the case to room works only at field elevation |
 | Line pressure (common mode) | **both ports must work at 30-110 kPa abs**: the whole measurement sits below room pressure at altitude | many differential sensors and controllers specify a maximum or minimum line pressure; this is the requirement most often missed |
 | Valve configuration | **dual-valve**, inlet and exhaust | closed volume |
-| Full scale | **about 10-15 kPa differential** (1.5-2.2 psid, 100-150 mbar, 40-60 inH2O, 100-150 cmH2O) | 250 kt is 10.5 kPa; a larger range costs low-speed accuracy |
-| Accuracy | +/-0.1 % of full scale preferred (about +/-0.15 hPa on 15 kPa: 1.2 kt at 40 kt, 0.3 kt at 160 kt) | our low-range reference provides the outer loop below 60 kt |
+| Full scale | **about 7.5-12.5 kPa differential** (1.1-1.8 psid, 75-125 mbar, 30-50 inH2O, 75-125 cmH2O) | 200 kt is 6.6 kPa; headroom above that lets the controller hold the top point, and a larger range costs low-speed accuracy |
+| Accuracy | +/-0.1 % of full scale preferred (about +/-0.1 hPa on 10 kPa: 0.8 kt at 40 kt, 0.2 kt at 160 kt) | our low-range reference provides the outer loop below 60 kt |
 | Behaviour at zero | holds 0 differential without driving negative | Pt must never fall below Ps; the passive check valve is the backstop, not the plan |
 | Inlet supply | the low-pressure reservoir (about 0.3-0.5 bar gauge) | Pt above room at field elevation |
 | Exhaust | **to vacuum**, rated for vacuum | Pt below room at altitude |
@@ -293,7 +300,7 @@ against the static line, not against room air.
 #### Search terms
 
 English: dual valve pressure controller; electronic pressure controller closed volume;
-precision absolute pressure controller 0-120 kPa; differential pressure controller 0-15 kPa;
+precision absolute pressure controller 0-120 kPa; differential pressure controller 0-10 kPa;
 vacuum pressure controller RS485; automatic pressure controller calibrator.
 
 Chinese: 双阀压力控制器 (dual-valve pressure controller); 电子压力控制器 (electronic pressure
@@ -377,7 +384,7 @@ against current datasheets before choosing.
 | Ps, good | industrial digital barometers (Vaisala PTB class), often found used | absolute accuracy of a few tenths of a hPa, long-term stability, sometimes still under certificate | price, so used units are the realistic route |
 | Ps, best | quartz resonant transducers (Paroscientific class) | primary-lab stability | price and rarity |
 | qc, low range | thermal-flow differential sensors (Sensirion SDP8xx 500 Pa class) | very fine at the slow end, good from 0 to about 60 kt | small range, so pair with a wider sensor |
-| qc, full range | piezoresistive digital differential sensors (All Sensors DLVR/DLHR, Honeywell TruStability 1 psid class) | covers 0-250 kt | percent-of-full-scale error dominates at low speed |
+| qc, full range | piezoresistive digital differential sensors (All Sensors DLVR/DLHR, Honeywell TruStability +/-100 mbar class) | covers 0-200 kt with headroom; a 1 psid part tops out near 205 kt, too close | percent-of-full-scale error dominates at low speed |
 
 **Recommended first build:**
 - **Static:** two different MEMS barometers on the static line, calibrated (section 6.2), with
@@ -389,8 +396,8 @@ against current datasheets before choosing.
 
 - **Differential, against a water U-tube manometer.** This is a primary standard: the reading
   follows from physics (column height, water density, gravity), and nothing in it drifts.
-  1 hPa is about 10.2 mm of water, so the whole 0-250 kt range is about 1.07 m of water and a
-  1.2 m tube on the wall covers it. Read it to 0.5 mm and correct for water temperature. That
+  1 hPa is about 10.2 mm of water, so the whole 0-200 kt range is about 0.68 m of water and a
+  0.8 m tube on the wall covers it. Read it to 0.5 mm and correct for water temperature. That
   gives about +/-0.05 hPa, which meets the low-speed target. Calibrate the differential sensors at
   10-20 points, and store the fit in the device's calibration record.
 - **Absolute, by transfer from a calibrated barometer.** Borrow, rent or buy a barometer with a
@@ -417,7 +424,10 @@ pressure. These interlocks protect it and are not optional:
    and all the software fail.
 3. **Relief valves on both lines**, set below the lowest proof pressure among the connected
    devices. Each device profile states its limits, and the host refuses to start when the relief
-   setting does not cover them.
+   setting does not cover them. On the pitot line the relief is the hard airspeed ceiling: a
+   1 psi valve (69 hPa) sits just above 200 kt (66.3 hPa). Fixed valves crack within a tolerance,
+   so find each valve's real cracking point against the manometer before use; the firmware ceiling
+   is 200 kt or that point less 2 hPa, whichever is lower.
 4. **Rate limits in firmware** for each line, from the device profile, plus the physical limit
    set by the restrictor sizes in option B.
 5. **A leak-down check before every run.** The firmware seals both lines at a test point, measures
