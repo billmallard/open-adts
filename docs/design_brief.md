@@ -1,6 +1,6 @@
 # open-adts design brief: an open, computer-controlled pitot-static test set
 
-Status: draft for review, 2026-12-13. Nothing here has been built yet. Figures marked
+Status: draft for review, 2026-12-13. Licence: Apache-2.0 (see `LICENSE`). Nothing here has been built yet. Figures marked
 "estimate" or "typical" are there to rank options, not to buy from. Check the datasheet before
 ordering any part.
 
@@ -211,18 +211,113 @@ restrictors therefore need small orifices. Large orifices make the loop twitchy.
 **Recommendation:** design the controller and firmware to drive either kind. Build the first
 prototype with option B because it is easier to source, and evaluate option A as an upgrade.
 
-### 5.3 Commercial controllers as the actuator (the Alicat path)
+### 5.3 Electronic pressure controllers: what to look for
 
-Surplus electronic pressure controllers from lab and semiconductor equipment can turn up very
-cheaply. Alicat's PC family is common. Each unit contains its own sensor, valve and control loop,
-and takes commands over serial. The project should support them as an alternative actuator:
+An electronic pressure controller (EPC) is one box with a pressure sensor, valves and a control
+loop inside, taking setpoints over serial. It can stand in for one of our DIY loops. Units turn up
+surplus from lab and semiconductor equipment, and new ones are made by many manufacturers,
+including many in China. The host software treats an EPC as one loop: it sends setpoints, reads
+the unit's own pressure, and adds an outer loop on our reference sensor wherever the unit's own
+accuracy falls short.
 
-- **Our firmware treats a commercial unit as one loop.** It sends setpoints over the unit's serial
-  protocol, reads the unit's own pressure, and adds an outer loop on our reference wherever the
-  unit's accuracy falls short.
+The test set needs **two controllers**: one for static and one for pitot. This section is the
+specification to search against.
 
-**Worked example: the surplus unit that prompted this, an Alicat "PC3-1PSIG-D-I-PCV10/5P" at
-US$224.** Decoded from Alicat's public documents, with what we could not confirm marked as such:
+#### Why dual-valve matters
+
+The lines are **closed, dead-ended volumes**: tubing, a manifold and the devices under test, with
+no air flowing through them. Controlling the pressure in a closed volume means being able to both
+add air and remove it.
+
+- **A dual-valve controller** has an inlet valve that adds air from a supply and an exhaust valve
+  that removes it to a lower pressure. In a sealed volume it holds the setpoint with no flow at
+  all, and moves it in either direction. **This is the type to look for.**
+- **A single-valve controller** only adds air (or only removes it). To move the other way it
+  needs a deliberate leak, called a bleed. The bleed wastes supply, adds noise, and makes the
+  pressure drift whenever the controller stops. It works as a stopgap, not as the design.
+
+In this test set the exhaust side vents to the **vacuum reservoir**, not to room air, because most
+setpoints sit below room pressure. **The exhaust side must therefore be rated for vacuum.** Many
+industrial units assume that exhaust means venting to the atmosphere.
+
+#### Static controller requirements
+
+| Requirement | Value | Why |
+|---|---|---|
+| Measurement type | **absolute** (psia, kPa abs, mbar abs, mmHg abs) | altitude needs absolute pressure; a gauge unit measures against a room pressure that changes with the weather |
+| Valve configuration | **dual-valve**: inlet and exhaust, for a closed volume | section above |
+| Full scale | **about 110-120 kPa abs** (16-17 psia, 1100-1200 mbar abs, 825-900 mmHg abs) | covers -1,000 ft (105 kPa) with margin; accuracy is a percentage of full scale, so a larger range costs accuracy |
+| Lowest controllable setpoint | **37.6 kPa abs or lower** (25,000 ft); 30 kPa (30,000 ft) preferred | the altitude target |
+| Accuracy | **+/-0.1 % of full scale preferred** (about +/-0.11 hPa, 3 ft near sea level); +/-0.25 % acceptable with our outer loop | the +/-0.3 hPa target in section 3 |
+| Stability while holding | +/-0.02 % of full scale or better | a steady altimeter |
+| Repeatability | +/-0.08 % of full scale or better | repeatable profiles matter more than absolute accuracy |
+| Valve size and flow | **small**: a maximum flow of about 0.5-2 standard L/min is plenty | flows here are a few hundredths of a standard L/min (section 4); a large valve makes control coarse |
+| Inlet supply | room air or the low-pressure reservoir, up to about 0.5 bar gauge | the "up" source |
+| Exhaust | **to vacuum**, rated for vacuum down to at least 10 kPa abs | the "down" source |
+| Ramp control | settable ramp rate (pressure per second) preferred | vertical-speed profiles; our firmware can ramp setpoints otherwise |
+| Settling | within 1 s into 50-1,000 mL after a small step | profile tracking |
+| Interface | **RS-232, RS-485 or USB**, with a **documented** protocol (ASCII commands or Modbus RTU); reads back actual pressure at 10 Hz or faster | scripting and logging; analog-only (0-10 V, 4-20 mA) works only with our own reference sensor in the loop |
+| Remote sense port | preferred | measure at the device manifold, not at the controller |
+| Medium | clean, dry air; non-corrosive gas service is fine | |
+| Power | 12 or 24 V DC | bench supply |
+| Behaviour on power loss | documented (valves closed, or failing open to one side) | our normally-open equalise valve covers safety, but the behaviour has to be known |
+
+#### Pitot controller requirements
+
+The pitot controller holds **pitot minus static** (impact pressure, qc), so it has to measure
+against the static line, not against room air.
+
+| Requirement | Value | Why |
+|---|---|---|
+| Measurement type | **differential (psid, kPa d)**, with a low-side reference port plumbed to the static line | airspeed is Pt - Ps, measured directly |
+| Acceptable alternative | **gauge, with an accessible reference port** that can be plumbed to the static line | a gauge unit vented inside the case to room works only at field elevation |
+| Line pressure (common mode) | **both ports must work at 30-110 kPa abs**: the whole measurement sits below room pressure at altitude | many differential sensors and controllers specify a maximum or minimum line pressure; this is the requirement most often missed |
+| Valve configuration | **dual-valve**, inlet and exhaust | closed volume |
+| Full scale | **about 10-15 kPa differential** (1.5-2.2 psid, 100-150 mbar, 40-60 inH2O, 100-150 cmH2O) | 250 kt is 10.5 kPa; a larger range costs low-speed accuracy |
+| Accuracy | +/-0.1 % of full scale preferred (about +/-0.15 hPa on 15 kPa: 1.2 kt at 40 kt, 0.3 kt at 160 kt) | our low-range reference provides the outer loop below 60 kt |
+| Behaviour at zero | holds 0 differential without driving negative | Pt must never fall below Ps; the passive check valve is the backstop, not the plan |
+| Inlet supply | the low-pressure reservoir (about 0.3-0.5 bar gauge) | Pt above room at field elevation |
+| Exhaust | **to vacuum**, rated for vacuum | Pt below room at altitude |
+| Valve size, interface, remote sense, power | as for the static controller | |
+
+#### Kinds of controller and how they fit
+
+| Kind | Fit | Notes |
+|---|---|---|
+| Dual-valve electronic pressure controller, absolute or differential, small valve | **good** | the target; check line pressure and vacuum exhaust |
+| Single-valve electronic pressure controller | **stopgap** | needs a bleed restrictor; fine for phase 1 pitot testing at field elevation |
+| Automatic pressure controller or calibrator, the core of a commercial test set or calibration bench | **very good, usually expensive** | sometimes surplus at reasonable prices; check range and interface |
+| Electro-pneumatic proportional regulator (the "ITV" or "VPPM" class) | **poor on its own** | typically +/-0.5-1 % of full scale and vents to the atmosphere; usable only inside our outer loop, and its hold stability is limited |
+| Mass flow controller | **no** | controls flow, not pressure |
+
+#### Search terms
+
+English: dual valve pressure controller; electronic pressure controller closed volume;
+precision absolute pressure controller 0-120 kPa; differential pressure controller 0-15 kPa;
+vacuum pressure controller RS485; automatic pressure controller calibrator.
+
+Chinese: 双阀压力控制器 (dual-valve pressure controller); 电子压力控制器 (electronic pressure
+controller); 高精度压力控制器 (high-accuracy pressure controller); 绝压 (absolute),
+差压 / 微差压 (differential / low differential), 表压 (gauge); 真空压力控制器 (vacuum pressure
+controller); 全自动压力控制器 (automatic pressure controller); 闭环 (closed loop);
+精度 0.1%FS (accuracy 0.1 % of full scale); RS485 Modbus.
+
+#### Questions to put to a seller
+
+1. Is it dual-valve (inlet and exhaust)? Can the exhaust be connected to a vacuum source?
+2. Absolute, gauge or differential? If gauge or differential, can the reference port be connected
+   to a line below atmospheric pressure, and what line pressure range is allowed?
+3. Full scale and accuracy, as a percentage of full scale or of reading? Stability and
+   repeatability?
+4. The maximum flow, or the valve orifice size?
+5. The interface and protocol: is the command set documented, and in English?
+6. What happens on power loss?
+7. A calibration certificate, and its date?
+
+### 5.4 Worked example: a surplus Alicat PC3
+
+Surplus Alicat PC-family controllers are common. **The unit that prompted this brief is an
+Alicat "PC3-1PSIG-D-I-PCV10/5P" at US$224.** Decoded from Alicat's public documents, with what we could not confirm marked as such:
 
 - **PC3** is a **single-valve** controller with a **remote sense port**, so it can measure at the
   device manifold rather than at the controller. A single-valve unit only adds air. To lower
@@ -248,12 +343,14 @@ What it can do, then:
   static line instead of the room. Whether that works depends on whether the unit's reference
   side is accessible, and that must be checked on the unit itself.
 
+**Against section 5.3's requirements**, it fails two of them: it is single-valve and gauge.
+
 **Recommendation:** one unit at that price is worth buying as the phase 1 pitot actuator and as
 a comparison instrument. A second identical unit adds little, because the static side needs an
-absolute, vacuum-capable range, which is a different model. The open design must not depend on a
-surplus part anyone else may fail to find.
+absolute, vacuum-capable, dual-valve unit, which is a different model. The open design must not
+depend on a surplus part anyone else may fail to find.
 
-### 5.4 Why not the syringe
+### 5.5 Why not the syringe
 
 A stepper-driven syringe has the following problems:
 - its stroke is finite, while halving the pressure of a sealed volume needs a stroke equal to that
@@ -351,8 +448,8 @@ pressure. These interlocks protect it and are not optional:
   - a synthetic profile generator;
   - a simulator (X-Plane, via its UDP output);
   - a rig runner, for a lane test bench that compares redundant avionics against the stimulus.
-- **A commercial-controller adapter** that speaks the Alicat serial protocol, so section 5.3's
-  path uses the same host software.
+- **Commercial-controller adapters**, starting with the Alicat serial protocol and Modbus RTU, so
+  any controller that meets section 5.3 uses the same host software.
 
 Pass/fail stays with the test that uses the stimulus, for example "did the EFIS show 10,000 ft
 within 20 ft". The test set reports what it applied and how well it held. It never judges the
@@ -404,15 +501,16 @@ Estimates from general market knowledge, not quotes. They are good enough to siz
 | Water manometer (tube, scale, board) | 15-30 |
 | **First build total** | **about 250-750** |
 | Optional: used industrial barometer as the static reference | varies; often a few hundred |
-| Optional: surplus Alicat unit as the pitot actuator (section 5.3) | about 224, as seen |
+| Optional: surplus Alicat unit as the pitot actuator (section 5.4) | about 224, as seen |
+| Optional: two dual-valve electronic pressure controllers meeting section 5.3, in place of the DIY loops | unknown; the subject of the current market search |
 | Optional: rental or loan of a certified barometer for transfer calibration | varies |
 
 ## 12. Open questions
 
-1. **Licences.** The suggestion is that firmware and host software follow the AeroCommons
-   pattern for interfaces (Apache-2.0), hardware design files use CERN-OHL (permissive or strongly
-   reciprocal, to be chosen), and documents use CC BY 4.0. Only the documents licence is applied
-   so far.
+1. **Licence: settled.** Everything in the project (documents, firmware, software and hardware
+   design files) is Apache-2.0. Anyone may use, change, sell or build on it, including in closed
+   derivative products. Apache-2.0 was chosen over MIT because it is just as permissive and adds
+   an explicit patent grant, which protects builders.
 2. **Static reference for the first build:** start with MEMS sensors and transfer calibration, or
    find a used industrial barometer first.
 3. **Option A or option B valves** for the first prototype. The brief recommends B.

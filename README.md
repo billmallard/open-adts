@@ -29,6 +29,7 @@ fix-gateway. It is usable on its own with any air data system.
 
 ## Licence
 
-Documents are licensed under CC BY 4.0 (see `LICENSE`). Licences for firmware, software and
-hardware design files are an open question in the design brief and will be added with the first
-code.
+Apache-2.0, for everything: documents, firmware, software and hardware design files (see
+`LICENSE`). Use it, change it, build it, sell it, or build closed products on it. The licence asks
+only that you keep its notice. It also grants a patent licence, so nobody who contributes can later
+sue builders over their contribution.
