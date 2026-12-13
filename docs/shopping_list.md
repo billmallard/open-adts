@@ -79,6 +79,6 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 - An oil-mist trap for the VE115N, or the oil-free pump instead.
 - A 1/4" SAE flare to 1/4 NPT adapter for the VE115N inlet.
 - Clippard lead time for the EV-2-12 and EVO-3-12. Their vacuum rating is settled: both are EV series, rated from 28 inHg vacuum.
-- Valve seat leakage (0.1 sccm each at rated pressure) feeds the leak-down check: with six valves on about 200 mL of line, the worst case is a few tenths of a hPa per minute. The closed loop hides it; the leak-down check has to allow for it, or a manual shut-off valve between the valve block and the device under test has to isolate it.
+- Valve seat leakage (0.1 sccm each at rated pressure) feeds the leak-down check: three valves on about 200 mL of line at the rated-pressure figure would be up to about 1.5 hPa per minute; at our differentials it should be much less, so measure it in P0. The closed loop hides it; the leak-down check has to allow for it, or a manual shut-off valve between the valve block and the device under test has to isolate it.
 - Whether the 6162K16 regulator bleeds constantly.
 - A scale and board for the water manometer.
