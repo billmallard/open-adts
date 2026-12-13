@@ -22,8 +22,10 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 
 | Item | Qty | Example part | Vendor | Check before ordering |
 | --- | --- | --- | --- | --- |
-| Fast on/off solenoid valves | 6 | [Clippard EV-2-12](https://www.clippard.com/part/EV-2-12) | Clippard | 2-way normally closed, 12 VDC, 0.67 W, 5-10 ms, #10-32 ports. Confirm the vacuum rating with Clippard; lead time is "call". |
+| Fast on/off solenoid valves | 6 | [Clippard EV-2-12](https://www.clippard.com/part/EV-2-12) | Clippard | 2-way normally closed, 12 VDC, 0.67 W, 5-10 ms. **Vacuum-rated as standard:** Clippard's EV data sheet (TDS EV-01, rev. 011524) gives operating pressure "28\" Hg to 25, 50 or 100 psig" (28 inHg vacuum is about 6.5 kPa abs, below our 10-15 kPa vacuum reservoir), and the ordering code's blank pressure range is "Vac. to 105 psig". Leak rate 0.1 sccm (at rated pressure; less at our under-1-bar differentials). Check the port style against the drawing: the plain EV is in-line mounted, and an `O` in the part number adds a #10-32 female top port. Only the lead time ("call") is left to ask. |
 | Needle-valve restrictors | 6 | [McMaster 7832K21](https://www.mcmaster.com/7832K21/) | McMaster-Carr | High-precision needle valve, 1/8 NPT, Cv 0.02, stainless needle. |
+| Alternative fast valve | 0 | [Parker Precision Fluidics X-Valve](https://ph.parker.com/us/en/x-valve-miniature-pneumatic-solenoid-valve), 2-way NC, 12 VDC (e.g. 912-000007-019, 100 psi, 0.020" orifice) | Parker distributors | Under 20 ms, barbed or manifold ports. Parker's catalog lists pressure/vacuum differential models (0-6 and 0-30 psid), but no vacuum figure was found for the 100 psi part: confirm before ordering. Only needed if Clippard's lead time is too long. |
+| Alternative, not recommended | 0 | Bürkert Type 6011 vacuum versions (e.g. 323648) | Tameson and others | Direct-acting 2/2 NC with 12 VDC vacuum versions, but discontinued by Bürkert on 2026-06-30 (successor Type 7011); only remaining stock. |
 | Equalise valve, normally open | 1 | [Clippard EVO-3-12](https://www.clippard.com/part/EVO-3-12) | Clippard | 3-way universally ported, 12 VDC. Plumb as normally open and plug the third port. Cheaper option: Alibaba listing 1601803682282 (miniature 12 V normally open valve). |
 
 ## Safety
@@ -76,6 +78,7 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 - Confirm the Qosina 91052 cracking pressure (0.029 psi) and its reverse leakage; run the leak-down check (brief section 7, item 5) with it fitted.
 - An oil-mist trap for the VE115N, or the oil-free pump instead.
 - A 1/4" SAE flare to 1/4 NPT adapter for the VE115N inlet.
-- Vacuum rating of the Clippard EV-2 and EVO-3 valves.
+- Clippard lead time for the EV-2-12 and EVO-3-12. Their vacuum rating is settled: both are EV series, rated from 28 inHg vacuum.
+- Valve seat leakage (0.1 sccm each at rated pressure) feeds the leak-down check: with six valves on about 200 mL of line, the worst case is a few tenths of a hPa per minute. The closed loop hides it; the leak-down check has to allow for it, or a manual shut-off valve between the valve block and the device under test has to isolate it.
 - Whether the 6162K16 regulator bleeds constantly.
 - A scale and board for the water manometer.
