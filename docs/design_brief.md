@@ -106,6 +106,23 @@ Three facts shape the design:
   any altitude, which is the never-exceed speed of most light aircraft and homebuilts.
   250 kt stays a later option: a relief valve set at 1.6-2 psi, a wider full-range sensor, and
   a taller manometer. Nothing else in the design changes.
+- **Relief limit: 200 kt is not available at every altitude with a 1 psi relief (2026-12-23).**
+  A relief valve opens on pressure above the room, not on qc. The pitot line stands above the room
+  by qc plus whatever static is above the room. So a 1 psi valve allows 200 kt only when the
+  simulated altitude is at or above the shop's own pressure altitude, with about 70 ft to spare.
+  Below that, the highest airspeed drops. Computed from the section 2 equations, with the valve
+  opening at exactly 1 psi:
+
+  | Shop's pressure altitude | Simulated altitude | Relief needed for 200 kt | Highest airspeed with 1 psi |
+  |---|---|---|---|
+  | 0 ft | 0 ft | 0.96 psi (66 hPa) | 204 kt |
+  | 0 ft | -1,000 ft | 1.50 psi (103 hPa) | 139 kt |
+  | 700 ft | 0 ft | 1.33 psi (92 hPa) | 163 kt |
+  | 700 ft | -1,000 ft | 1.87 psi (129 hPa) | 63 kt |
+  | 1,500 ft | 0 ft | 1.74 psi (120 hPa) | 97 kt |
+
+  The weather moves the shop's pressure altitude, so these shift from day to day. Whether to accept
+  the limit or fit a higher relief is open question 6.
 - Vertical speed from 0 to +/-6,000 ft/min, rate-limited per device under test. Near sea level
   2,000 ft/min is about 1.2 hPa/s, and 6,000 ft/min is about 3.7 hPa/s.
 
@@ -182,7 +199,8 @@ and the field elevation:
   Pt at about 548 hPa, still far below room, so vacuum handles all of it.
 - Airspeed at or near field elevation needs Pt above room, by up to about 66 hPa (1.0 psi) at
   200 kt. Static above room happens only when simulating a higher pressure than the room has:
-  a high-pressure day, or a field lower than yours.
+  a high-pressure day, or a field lower than yours. Then the two add up on the pitot line, and
+  the relief valve can open below 200 kt (see the relief limit in section 3).
 
 A small diaphragm pump, a regulator and a reservoir at about 0.5 bar gauge cover this. A shop
 compressor is not needed.
@@ -427,7 +445,9 @@ pressure. These interlocks protect it and are not optional:
    setting does not cover them. On the pitot line the relief is the hard airspeed ceiling: a
    1 psi valve (69 hPa) sits just above 200 kt (66.3 hPa). Fixed valves crack within a tolerance,
    so find each valve's real cracking point against the manometer before use; the firmware ceiling
-   is 200 kt or that point less 2 hPa, whichever is lower.
+   is 200 kt or that point less 2 hPa, whichever is lower. The valve opens on pressure above the
+   room, so the firmware has to compare that point with Pt minus room pressure, not with qc. Below
+   the shop's own pressure altitude this lowers the airspeed ceiling (section 3, relief limit).
 4. **Rate limits in firmware** for each line, from the device profile, plus the physical limit
    set by the restrictor sizes in option B.
 5. **A leak-down check before every run.** The firmware seals both lines at a test point, measures
@@ -527,6 +547,10 @@ Estimates from general market knowledge, not quotes. They are good enough to siz
 4. **The surplus Alicat unit:** confirm its full model string, full scale, inlet pressure and
    whether its reference port is accessible, before buying more than one.
 5. **The project's name.** "open-adts" is a working name.
+6. **The pitot relief setting.** A 1 psi valve holds 200 kt only at or above the shop's own pressure
+   altitude (section 3, relief limit). Either accept that for the first build, or fit an adjustable
+   relief set near 2 psi, which covers the full range from a shop up to about 700 ft. A higher
+   setting still has to stay below the lowest proof pressure of every connected device and sensor.
 
 ## 13. Sources
 
