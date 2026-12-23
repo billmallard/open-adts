@@ -36,8 +36,9 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 | Check valve, barbed alternative | 1 | [Qosina 91054](https://www.qosina.com/qosina-europe/checkvalves) or 91053 | Qosina | Same family, barbed: 91054 fits 3/16" ID tubing, listed at 0.055 psi (one listing says 0.029); 91053 fits 1/8" ID, 0.061 psi (about 4.2 hPa). Slightly above the 0.05 psi target, still far better than the 0.5 psi McMaster part. |
 | Check valve, stopgap | 0 | [McMaster 47245K111](https://www.mcmaster.com/47245K111/) | McMaster-Carr | Only if nothing above can be had: 0.5 psi cracking is about 34 hPa. |
 | Relief valve, static line | 1 | [McMaster 1093K21](https://www.mcmaster.com/1093K21/) | McMaster-Carr | Compact, 1/4 NPT, fixed 1 psi set (about 69 hPa). Static stands above the room only below the shop's own pressure altitude: by about 63 hPa at -1,000 ft in a 700 ft shop. Measure its real cracking point against the manometer. |
-| Relief valve, pitot line (adjustable, set near 2 psi) | 1 | [McMaster 99045K11](https://www.mcmaster.com/pressure-maintaining-relief-valves), 0.5 to 3.5 psi range option | McMaster-Carr | Panel-mount back-pressure valve with a knob, for air, 1/8 NPT female inlet and outlet, polysulfone body. It exhausts through the outlet above its setting. Choose the 0.5 to 3.5 psi range. **Ask McMaster before ordering:** does it seal with the inlet under vacuum (down to about 376 hPa abs), what is its tolerance, and may it serve as a relief valve? Set it with the full-range qc sensor, static open to the room and the manometer shut off: 2 psi is about 1,406 mm of water, more than the manometer holds. Lock or mark the knob. |
+| Relief valve, pitot line (adjustable, set near 2 psi) | 1 | [McMaster 99045K11](https://www.mcmaster.com/pressure-maintaining-relief-valves), 0.5 to 3.5 psi range option | McMaster-Carr | Panel-mount back-pressure valve with a knob, for air, 1/8 NPT female inlet and outlet, polysulfone body. It exhausts through the outlet above its setting. Choose the 0.5 to 3.5 psi range. **Ask McMaster before ordering:** does it seal with the inlet under vacuum (down to about 376 hPa abs), what is its tolerance, and may it serve as a relief valve? Set it with the full-range qc sensor, static open to the room, the pitot-to-static relief capped off and the manometer shut off: 2 psi is about 1,406 mm of water, more than the manometer holds. Lock or mark the knob. |
 | Alternative pitot relief, factory set | 0 | [Generant VRV-250B](https://www.generant.com/product/vent-relief-valve/), Viton, set at 2 psig | Generant distributors | 1/4 NPT brass, preset and tamper-proof, so not adjustable. Listed at ±5 % on the opening point from 2 psi up, reseating at 80 % (about 1.6 psi). Special order. The better choice if the McMaster valve leaks under vacuum or can't serve as a relief. |
+| Relief valve, pitot to static (hard airspeed limit) | 1 | [Generant VRVI-250B](https://www.globaltestsupply.com/product/generant-vrv-series-vent-relief-valve), in-line, Viton, set at 1 psig | Generant distributors | 1/4" brass, male inlet and female outlet, factory set and not adjustable. Inlet on the pitot line, outlet on the static line. Listed at ±10 % below 2 psi, so it opens between about 194 and 214 kt: measure it. To be sure of the full 200 kt, ask for 1.1 psi instead (about 203 to 224 kt). **Ask Generant before ordering:** does it open on inlet minus outlet pressure, and does it seal with both ports down to about 376 hPa abs? Special order, no returns. Don't use McMaster 4320T13 here: it looks in-line but vents to the air. |
 
 ## Plumbing
 
@@ -47,7 +48,7 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 | Tubing, 1/4" OD x 1/8" ID | 1 | [Clippard URH1-0804-YLT-050](https://www.clippard.com/part/URH1-0804-YLT-050) | Clippard | Polyurethane, 50 ft. A second colour would separate static from pitot. |
 | #10-32 to 1/8" barb, O-ring | 2 | [Clippard 11792-4-PKG](https://www.clippard.com/part/11792-4-PKG) | Clippard | Pack of 10, for the EV valves. |
 | 1/8 NPT to 1/8" barb | 3 | [Clippard 2CP4-ENP-PKG](https://www.clippard.com/part/2CP4-ENP-PKG) | Clippard | Pack of 10, for manifold outlets and needle valves. Add thread sealant. |
-| 1/4 NPT to 1/8" barb | 8 | [Clippard 4CQ4-ENP-PKG](https://www.clippard.com/part/4CQ4-ENP-PKG) | Clippard | Listed as a pack of 1. For reservoir ends, manifold inlets and relief valves. |
+| 1/4 NPT to 1/8" barb | 9 | [Clippard 4CQ4-ENP-PKG](https://www.clippard.com/part/4CQ4-ENP-PKG) | Clippard | Listed as a pack of 1. For reservoir ends, manifold inlets and relief valves. |
 
 ## Electronics
 
@@ -78,7 +79,8 @@ Sources searched: McMaster-Carr, Alibaba, Clippard, Swagelok, Adafruit and DigiK
 ## Open items
 
 - Pitot relief at 2 psi, checked against the sensors: in the worst case (pitot 2 psi above a sea-level room, static at 25,000 ft) the qc sensors see about 775 hPa. The Honeywell HSC data sheet gives 1,400 mbar overpressure for the ±100 and ±160 mbar parts, and distributors list 1 bar for the SDP810-500PA. Both barometers are on the static line, which keeps its 1 psi relief. Check each device under test the same way.
-- A shut-off valve or overflow trap for the manometer, needed with the 2 psi pitot relief. Not picked yet.
+- A shut-off valve or overflow trap for the manometer (brief, section 7, item 3). Not picked yet.
+- A 1/4 FNPT to 1/8" barb for the male inlet of the pitot-to-static relief. Not picked yet.
 - Confirm the Qosina 91052 cracking pressure (0.029 psi) and its reverse leakage; run the leak-down check (brief section 7, item 5) with it fitted.
 - An oil-mist trap for the VE115N, or the oil-free pump instead.
 - A 1/4" SAE flare to 1/4 NPT adapter for the VE115N inlet.

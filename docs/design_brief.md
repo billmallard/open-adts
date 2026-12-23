@@ -126,7 +126,8 @@ Three facts shape the design:
   **Decision (Bill, 2026-12-23): the first build uses an adjustable pitot relief, set near 2 psi.**
   At 2 psi the pitot line reaches 200 kt down to -1,000 ft from a shop up to about 900 ft. From a
   1,500 ft shop it reaches 200 kt at sea level, and about 169 kt at -1,000 ft. The static relief
-  stays at 1 psi. A 2 psi relief brings two duties of its own, in section 7, item 3.
+  stays at 1 psi. A 2 psi relief does not cap airspeed, so a third relief valve, from the pitot
+  line into the static line, does that (section 7, item 3).
 - Vertical speed from 0 to +/-6,000 ft/min, rate-limited per device under test. Near sea level
   2,000 ft/min is about 1.2 hPa/s, and 6,000 ft/min is about 3.7 hPa/s.
 
@@ -178,7 +179,8 @@ sensor:
                                                         qc reference (differential, Pt - Ps)
 
  Passive protection: a check valve from STATIC to PITOT opens if Pt falls below Ps.
- Relief valves on both lines. Both lines vent slowly to room on abort.
+ A relief valve from PITOT to STATIC opens if qc passes about 1 psi: the hard airspeed limit.
+ Relief valves from both lines to the room. Both lines vent slowly to room on abort.
 ```
 
 **How a loop works.** The controller reads the reference many times a second and compares it with
@@ -444,24 +446,32 @@ pressure. These interlocks protect it and are not optional:
    power loss, a reset or a firmware fault equalises the lines.
 2. **A passive check valve from static to pitot** stops Pt falling below Ps even if every valve
    and all the software fail.
-3. **Relief valves on both lines**, set below the lowest proof pressure among the connected
-   devices. Each device profile states its limits, and the host refuses to start when the relief
-   setting does not cover them. On the pitot line the relief is the hard airspeed ceiling: a
-   1 psi valve (69 hPa) sits just above 200 kt (66.3 hPa). Fixed valves crack within a tolerance,
-   so find each valve's real cracking point against the manometer before use; the firmware ceiling
-   is 200 kt or that point less 2 hPa, whichever is lower. The valve opens on pressure above the
-   room, so the firmware has to compare that point with Pt minus room pressure, not with qc. Below
-   the shop's own pressure altitude this lowers the airspeed ceiling (section 3, relief limit).
+3. **Three relief valves.** Each one is set below the lowest proof pressure it has to protect among
+   the connected devices. Each device profile states its limits, and the host refuses to start when
+   the relief settings do not cover them.
 
-   **With the pitot relief set near 2 psi (the first build), it no longer caps airspeed at 200 kt.**
-   At the shop's own altitude it opens at about 285 kt, and at any altitude above that the ceiling
-   is higher still, with a 1 psi valve too. Two things follow:
-   - The 200 kt ceiling is held by firmware alone. A device that a higher airspeed could damage
-     needs its own hard limit, such as a 1 psi relief from the pitot line into the static line,
-     which opens on qc at every altitude. Whether to add one is open question 6.
-   - The water manometer holds about 740 mm (209 kt), and 2 psi is about 1,406 mm. Shut the
-     manometer off, or fit an overflow trap, before setting the relief or whenever the firmware
-     ceiling is not in force. Otherwise the water can be pushed into the static line.
+   | Relief valve | Set near | Opens on | What it limits |
+   |---|---|---|---|
+   | Static line to room | 1 psi (69 hPa) | Ps above the room | static pressure above the room |
+   | Pitot line to room, adjustable | 2 psi (138 hPa) | Pt above the room | pitot pressure above the room |
+   | Pitot line into static line | 1 psi (69 hPa) | qc = Pt - Ps | **airspeed, about 204 kt at every altitude** |
+
+   - **Why the third one (Bill, 2026-12-23).** The pitot relief to the room does not cap airspeed.
+     Set near 2 psi it opens at about 285 kt at the shop's own altitude, and higher still above it.
+     Without the third valve, firmware alone would hold the 200 kt ceiling.
+   - **It must open on the difference between its two ports.** A valve that vents to the air, or
+     one whose spring side is open to the room, does not measure qc and will not do this job.
+   - **The firmware ceiling** is the lowest of: 200 kt; the pitot-to-static valve's measured opening
+     point less 2 hPa, compared with qc; and the pitot relief's measured opening point less 2 hPa,
+     compared with Pt minus room pressure.
+   - **Fixed valves open within a tolerance.** At +/-10%, a 1 psi valve opens anywhere from about
+     194 to 214 kt, and it may seep just below that. Find each valve's real opening point before
+     use. For the third valve, open static to the room and raise the pitot line slowly.
+   - **To set the 2 psi relief**, first cap the pitot-to-static valve's branch, or it opens first.
+     Shut the manometer off too: it holds about 740 mm of water, and 2 psi is about 1,406 mm.
+   - **The manometer still needs a shut-off valve or an overflow trap.** The third valve should keep
+     qc close to what the manometer holds, but at the top of its tolerance (about 773 mm) the water
+     can still be pushed into the static line.
 4. **Rate limits in firmware** for each line, from the device profile, plus the physical limit
    set by the restrictor sizes in option B.
 5. **A leak-down check before every run.** The firmware seals both lines at a test point, measures
@@ -539,7 +549,7 @@ Estimates from general market knowledge, not quotes. They are good enough to siz
 | 12 V diaphragm pressure pump, regulator, gauge | 30-70 |
 | Two reservoirs, manifolds, fittings, tubing | 40-90 |
 | Valves, option B: six fast solenoid valves and needle restrictors | 60-150 |
-| Equalise valve (normally open), check valve, two relief valves | 30-80 |
+| Equalise valve (normally open), check valve, three relief valves | 60-120 |
 | Microcontroller, valve drivers, power supply | 30-60 |
 | Reference sensors, first build: two MEMS barometers and two differential sensors | 40-120 |
 | Water manometer (tube, scale, board) | 15-30 |
@@ -561,10 +571,9 @@ Estimates from general market knowledge, not quotes. They are good enough to siz
 4. **The surplus Alicat unit:** confirm its full model string, full scale, inlet pressure and
    whether its reference port is accessible, before buying more than one.
 5. **The project's name.** "open-adts" is a working name.
-6. **A hard airspeed limit.** The pitot relief is settled: adjustable, near 2 psi (section 3, relief
-   limit). It protects against too much pressure above the room, but it does not cap airspeed
-   (section 7, item 3). Should the build add a fixed 1 psi relief from the pitot line into the
-   static line, which would open at about 204 kt at every altitude?
+6. **The pitot-to-static relief: settled.** The first build has one, fixed near 1 psi, as the hard
+   airspeed limit (section 7, item 3). Still to confirm with the maker: that it opens on the
+   difference between its ports, and that it seals with both ports under vacuum.
 
 ## 13. Sources
 
