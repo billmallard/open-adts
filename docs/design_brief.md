@@ -121,8 +121,12 @@ Three facts shape the design:
   | 700 ft | -1,000 ft | 1.87 psi (129 hPa) | 63 kt |
   | 1,500 ft | 0 ft | 1.74 psi (120 hPa) | 97 kt |
 
-  The weather moves the shop's pressure altitude, so these shift from day to day. Whether to accept
-  the limit or fit a higher relief is open question 6.
+  The weather moves the shop's pressure altitude, so these shift from day to day.
+
+  **Decision (Bill, 2026-12-23): the first build uses an adjustable pitot relief, set near 2 psi.**
+  At 2 psi the pitot line reaches 200 kt down to -1,000 ft from a shop up to about 900 ft. From a
+  1,500 ft shop it reaches 200 kt at sea level, and about 169 kt at -1,000 ft. The static relief
+  stays at 1 psi. A 2 psi relief brings two duties of its own, in section 7, item 3.
 - Vertical speed from 0 to +/-6,000 ft/min, rate-limited per device under test. Near sea level
   2,000 ft/min is about 1.2 hPa/s, and 6,000 ft/min is about 3.7 hPa/s.
 
@@ -448,6 +452,16 @@ pressure. These interlocks protect it and are not optional:
    is 200 kt or that point less 2 hPa, whichever is lower. The valve opens on pressure above the
    room, so the firmware has to compare that point with Pt minus room pressure, not with qc. Below
    the shop's own pressure altitude this lowers the airspeed ceiling (section 3, relief limit).
+
+   **With the pitot relief set near 2 psi (the first build), it no longer caps airspeed at 200 kt.**
+   At the shop's own altitude it opens at about 285 kt, and at any altitude above that the ceiling
+   is higher still, with a 1 psi valve too. Two things follow:
+   - The 200 kt ceiling is held by firmware alone. A device that a higher airspeed could damage
+     needs its own hard limit, such as a 1 psi relief from the pitot line into the static line,
+     which opens on qc at every altitude. Whether to add one is open question 6.
+   - The water manometer holds about 740 mm (209 kt), and 2 psi is about 1,406 mm. Shut the
+     manometer off, or fit an overflow trap, before setting the relief or whenever the firmware
+     ceiling is not in force. Otherwise the water can be pushed into the static line.
 4. **Rate limits in firmware** for each line, from the device profile, plus the physical limit
    set by the restrictor sizes in option B.
 5. **A leak-down check before every run.** The firmware seals both lines at a test point, measures
@@ -547,10 +561,10 @@ Estimates from general market knowledge, not quotes. They are good enough to siz
 4. **The surplus Alicat unit:** confirm its full model string, full scale, inlet pressure and
    whether its reference port is accessible, before buying more than one.
 5. **The project's name.** "open-adts" is a working name.
-6. **The pitot relief setting.** A 1 psi valve holds 200 kt only at or above the shop's own pressure
-   altitude (section 3, relief limit). Either accept that for the first build, or fit an adjustable
-   relief set near 2 psi, which covers the full range from a shop up to about 700 ft. A higher
-   setting still has to stay below the lowest proof pressure of every connected device and sensor.
+6. **A hard airspeed limit.** The pitot relief is settled: adjustable, near 2 psi (section 3, relief
+   limit). It protects against too much pressure above the room, but it does not cap airspeed
+   (section 7, item 3). Should the build add a fixed 1 psi relief from the pitot line into the
+   static line, which would open at about 204 kt at every altitude?
 
 ## 13. Sources
 
