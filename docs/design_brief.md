@@ -179,7 +179,7 @@ sensor:
                                                         qc reference (differential, Pt - Ps)
 
  Passive protection: a check valve from STATIC to PITOT opens if Pt falls below Ps.
- A relief valve from PITOT to STATIC opens if qc passes about 1 psi: the hard airspeed limit.
+ A relief valve from PITOT to STATIC opens if qc passes about 1.1 psi: the hard airspeed limit.
  Relief valves from both lines to the room. Both lines vent slowly to room on abort.
 ```
 
@@ -454,24 +454,32 @@ pressure. These interlocks protect it and are not optional:
    |---|---|---|---|
    | Static line to room | 1 psi (69 hPa) | Ps above the room | static pressure above the room |
    | Pitot line to room, adjustable | 2 psi (138 hPa) | Pt above the room | pitot pressure above the room |
-   | Pitot line into static line | 1 psi (69 hPa) | qc = Pt - Ps | **airspeed, about 204 kt at every altitude** |
+   | Pitot line into static line, adjustable | 1.1 psi (76 hPa) | qc = Pt - Ps | **airspeed, about 214 kt at every altitude** |
 
    - **Why the third one (Bill, 2026-12-23).** The pitot relief to the room does not cap airspeed.
      Set near 2 psi it opens at about 285 kt at the shop's own altitude, and higher still above it.
      Without the third valve, firmware alone would hold the 200 kt ceiling.
    - **It must open on the difference between its two ports.** A valve that vents to the air, or
      one whose spring side is open to the room, does not measure qc and will not do this job.
+     The Airtrol RVS-4104 picked for the first build has a separate reference port, port 2. It has
+     to go to the static line, not to the room. That is our reading of the data sheet, so prove it
+     on the bench.
+   - **Opening is not the same as fully open.** Airtrol describes its valve set at 2 psi as fully
+     open near 3 psi. If the third valve also needs about 1 psi more, a stuck supply valve could
+     push qc to about 2.1 psi (about 292 kt). Limit how far the pitot supply needle can open, and
+     measure the result.
    - **The firmware ceiling** is the lowest of: 200 kt; the pitot-to-static valve's measured opening
      point less 2 hPa, compared with qc; and the pitot relief's measured opening point less 2 hPa,
      compared with Pt minus room pressure.
-   - **Fixed valves open within a tolerance.** At +/-10%, a 1 psi valve opens anywhere from about
-     194 to 214 kt, and it may seep just below that. Find each valve's real opening point before
-     use. For the third valve, open static to the room and raise the pitot line slowly.
+   - **Valves open within a tolerance.** At +/-10%, a valve set at 1.1 psi opens anywhere from about
+     203 to 224 kt, and it may seep just below that. Find each valve's real opening point before
+     use. For the third valve, open static to the room and raise the pitot line slowly, with the
+     manometer shut off: 1.1 psi is about 773 mm of water, more than it holds.
    - **To set the 2 psi relief**, first cap the pitot-to-static valve's branch, or it opens first.
      Shut the manometer off too: it holds about 740 mm of water, and 2 psi is about 1,406 mm.
-   - **The manometer still needs a shut-off valve or an overflow trap.** The third valve should keep
-     qc close to what the manometer holds, but at the top of its tolerance (about 773 mm) the water
-     can still be pushed into the static line.
+   - **The manometer still needs a shut-off valve or an overflow trap.** The third valve does
+     not protect it: at 1.1 psi (about 773 mm) the water is already past the 740 mm it holds, and
+     can be pushed into the static line.
 4. **Rate limits in firmware** for each line, from the device profile, plus the physical limit
    set by the restrictor sizes in option B.
 5. **A leak-down check before every run.** The firmware seals both lines at a test point, measures
@@ -571,9 +579,11 @@ Estimates from general market knowledge, not quotes. They are good enough to siz
 4. **The surplus Alicat unit:** confirm its full model string, full scale, inlet pressure and
    whether its reference port is accessible, before buying more than one.
 5. **The project's name.** "open-adts" is a working name.
-6. **The pitot-to-static relief: settled.** The first build has one, fixed near 1 psi, as the hard
-   airspeed limit (section 7, item 3). Still to confirm with the maker: that it opens on the
-   difference between its ports, and that it seals with both ports under vacuum.
+6. **The relief valves: to prove on the bench.** The first build has a pitot-to-static relief as the
+   hard airspeed limit (section 7, item 3). On 2026-12-28 Airtrol recommended its RVS-4104 valve
+   for both pitot reliefs, and said it seals under vacuum and works between two lines at 1.1 psi.
+   Still to prove on the bench: that it opens on qc with port 2 on the static line, how far past
+   its setting it must go to pass a stuck valve's flow, and that it seals at about 376 hPa abs.
 
 ## 13. Sources
 
